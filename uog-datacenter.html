@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>UoG Datacenter — Tool Management</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;background:#f4f6fb;color:#222;min-height:100vh}
+:root{--navy:#1a2c5b;--gold:#c8a800;--gold2:#f0c800;--blue:#2563eb;--green:#16a34a;--red:#dc2626;--orange:#ea580c;--light:#eef2ff}
+
+.layout{display:flex;height:100vh;overflow:hidden}
+
+/* Sidebar */
+.sidebar{width:240px;min-width:240px;background:var(--navy);display:flex;flex-direction:column;overflow-y:auto}
+.sidebar-logo{padding:20px 18px 14px;border-bottom:1px solid rgba(255,255,255,.1);text-align:center}
+.sidebar-logo .uni{font-size:11px;color:var(--gold2);font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.sidebar-logo h1{color:#fff;font-size:15px;font-weight:700;margin:4px 0 2px;line-height:1.4}
+.sidebar-logo p{color:rgba(255,255,255,.45);font-size:11px}
+.sidebar-user{padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.1)}
+.sidebar-user b{color:#fff;display:block;font-size:13px}
+.sidebar-user span{color:rgba(255,255,255,.55);font-size:11px}
+.nav-group{padding:8px 0}
+.nav-group-title{padding:6px 18px;font-size:10px;font-weight:700;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:1px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 18px;cursor:pointer;color:rgba(255,255,255,.65);font-size:13px;font-weight:500;border-left:3px solid transparent;transition:.15s}
+.nav-item:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav-item.active{background:rgba(200,168,0,.15);color:var(--gold2);border-left-color:var(--gold2)}
+.nav-item .ico{font-size:16px;width:20px;text-align:center}
+.sidebar-bottom{margin-top:auto;padding:14px 18px;border-top:1px solid rgba(255,255,255,.1)}
+
+/* Main */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:#fff;padding:13px 24px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;flex-shrink:0}
+.topbar h2{font-size:17px;color:var(--navy);font-weight:700}
+.topbar-right{display:flex;align-items:center;gap:10px;font-size:12px;color:#888}
+.content{flex:1;overflow-y:auto;padding:22px}
+
+/* Cards */
+.card{background:#fff;border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.card-title{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:14px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+
+/* Stat cards */
+.stat{border-radius:12px;padding:16px 18px;color:#fff}
+.stat .num{font-size:30px;font-weight:700;line-height:1}
+.stat .lbl{font-size:12px;opacity:.85;margin-top:3px}
+.stat .ico{font-size:26px;margin-bottom:6px}
+.s-navy{background:linear-gradient(135deg,#1a2c5b,#2d4a9a)}
+.s-gold{background:linear-gradient(135deg,#b8860b,#d4a017)}
+.s-green{background:linear-gradient(135deg,#16a34a,#22c55e)}
+.s-red{background:linear-gradient(135deg,#dc2626,#f87171)}
+.s-orange{background:linear-gradient(135deg,#ea580c,#fb923c)}
+.s-blue{background:linear-gradient(135deg,#2563eb,#60a5fa)}
+
+/* Forms */
+label{font-size:12px;font-weight:600;color:#555;display:block;margin-bottom:4px}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid #d1d9e6;border-radius:8px;font-size:13px;outline:none;background:#fff;font-family:inherit}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.08)}
+textarea{resize:vertical;min-height:65px}
+.frow{margin-bottom:11px}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.fg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px}
+
+/* Buttons */
+.btn{padding:9px 16px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:.15s}
+.btn-primary{background:var(--navy);color:#fff}.btn-primary:hover{background:#243570}
+.btn-gold{background:var(--gold);color:#fff}.btn-gold:hover{background:#a87900}
+.btn-green{background:var(--green);color:#fff}
+.btn-red{background:var(--red);color:#fff}
+.btn-outline{background:#fff;border:1px solid #d1d9e6;color:#444}.btn-outline:hover{background:#f8fafc}
+.btn-sm{padding:5px 11px;font-size:12px}
+.btn-full{width:100%;justify-content:center}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.b-green{background:#dcfce7;color:#166534}
+.b-red{background:#fee2e2;color:#991b1b}
+.b-orange{background:#ffedd5;color:#9a3412}
+.b-blue{background:#dbeafe;color:#1e40af}
+.b-gray{background:#f1f5f9;color:#475569}
+.b-gold{background:#fef9c3;color:#854d0e}
+.b-navy{background:#e0e7ff;color:#1a2c5b}
+
+/* Table */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#f8fafc;color:#64748b;font-weight:600;padding:10px 12px;text-align:left;border-bottom:2px solid #e2e8f0;font-size:11px;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+tr:hover td{background:#fafbff}
+.td-b{font-weight:600;color:var(--navy)}
+
+/* Alerts */
+.ok{background:#dcfce7;color:#166534;border-radius:8px;padding:9px 12px;font-size:13px;margin-bottom:11px;border-left:3px solid var(--green)}
+.err{background:#fee2e2;color:#991b1b;border-radius:8px;padding:9px 12px;font-size:13px;margin-bottom:11px;border-left:3px solid var(--red)}
+
+/* Login */
+.login-page{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1a2c5b 0%,#2d4a9a 60%,#c8a800 100%)}
+.login-box{background:#fff;border-radius:16px;padding:40px;width:430px;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.login-logo{text-align:center;margin-bottom:26px}
+.login-logo .ico{font-size:50px}
+.login-logo .uni{font-size:11px;color:var(--gold);font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-top:8px}
+.login-logo h1{color:var(--navy);font-size:20px;margin:4px 0 2px;line-height:1.3}
+.login-logo p{color:#888;font-size:12px}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:2000}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:14px;padding:24px;width:620px;max-width:96vw;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal-title{font-size:16px;font-weight:700;color:var(--navy);margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}
+.modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:#888}
+
+/* Tabs */
+.tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.tab{padding:7px 16px;border-radius:8px;border:1px solid #d1d9e6;font-size:13px;cursor:pointer;background:#fff;font-weight:500}
+.tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+/* Status dot */
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px}
+.dot-green{background:var(--green)}
+.dot-red{background:var(--red)}
+.dot-orange{background:var(--orange)}
+.dot-blue{background:var(--blue)}
+
+/* Tool card */
+.tool-card{border:1px solid #e2e8f0;border-radius:10px;padding:14px;position:relative;transition:.15s}
+.tool-card:hover{border-color:#a5b4fc;box-shadow:0 2px 8px rgba(37,99,235,.1)}
+.tool-card .tc-name{font-weight:700;font-size:14px;color:var(--navy);margin-bottom:4px}
+.tool-card .tc-info{font-size:12px;color:#666;margin-bottom:3px}
+.tool-card .tc-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+
+/* Divider */
+.sec-div{font-size:11px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:1px;padding:8px 0 5px;border-bottom:2px solid #e0e7ff;margin-bottom:12px}
+
+/* Progress */
+.prog{background:#e2e8f0;border-radius:20px;height:7px;overflow:hidden;margin-top:5px}
+.prog-bar{height:100%;border-radius:20px;background:var(--blue)}
+
+/* Timeline */
+.tl-item{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid #f1f5f9}
+.tl-dot{width:10px;height:10px;border-radius:50%;background:var(--gold);margin-top:4px;flex-shrink:0}
+.tl-text{font-size:13px;color:#333}
+.tl-time{font-size:11px;color:#aaa;margin-top:2px}
+
+@media print{.sidebar,.topbar,.btn,.tabs{display:none!important}.content{padding:0}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+// ── SEED DATA ────────────────────────────────────────────────────────────────
+let DB = {
+  users: [
+    {id:"u1",name:"Abrham Tadesse",role:"Network Engineer",username:"abrham",password:"pass123",phone:"0911234567",email:"abrham@uog.edu.et",active:true},
+    {id:"u2",name:"Selam Belete",role:"System Administrator",username:"selam",password:"pass123",phone:"0922345678",email:"selam@uog.edu.et",active:true},
+    {id:"u3",name:"Yonas Getnet",role:"IT Technician",username:"yonas",password:"pass123",phone:"0933456789",email:"yonas@uog.edu.et",active:true},
+  ],
+  tools: [
+    {id:"t1",name:"Cisco Catalyst 2960 Switch",category:"Network Equipment",serial:"CSC-2960-001",qty:3,available:2,condition:"Good",location:"Server Room A",desc:"24-port managed switch",maintenanceLog:[],addedDate:"2024-01-10"},
+    {id:"t2",name:"Crimping Tool",category:"Hand Tools",serial:"CT-001",qty:5,available:4,condition:"Good",location:"Tool Cabinet",desc:"For RJ45 connectors",maintenanceLog:[],addedDate:"2024-01-12"},
+    {id:"t3",name:"Rack Screwdriver Set",category:"Hand Tools",serial:"RSD-002",qty:4,available:3,condition:"Fair",location:"Tool Cabinet",desc:"Phillips and flat head set",maintenanceLog:[],addedDate:"2024-01-15"},
+    {id:"t4",name:"UPS Unit 1500VA",category:"Power Equipment",serial:"UPS-1500-001",qty:2,available:1,condition:"Good",location:"Server Room B",desc:"APC Back-UPS 1500VA",maintenanceLog:[],addedDate:"2024-02-01"},
+    {id:"t5",name:"Fluke Network Tester",category:"Testing Equipment",serial:"FLK-NT-003",qty:2,available:2,condition:"Excellent",location:"Testing Lab",desc:"Cable and network tester",maintenanceLog:[],addedDate:"2024-02-10"},
+  ],
+  assignments: [
+    {id:"a1",toolId:"t1",toolName:"Cisco Catalyst 2960 Switch",userId:"u1",userName:"Abrham Tadesse",assignDate:"2024-06-01",dueDate:"2024-06-20",returnDate:"",status:"Active",note:"For lab setup"},
+    {id:"a2",toolId:"t2",toolName:"Crimping Tool",userId:"u2",userName:"Selam Belete",assignDate:"2024-06-05",dueDate:"2024-06-12",returnDate:"",status:"Overdue",note:"Cable termination task"},
+    {id:"a3",toolId:"t3",toolName:"Rack Screwdriver Set",userId:"u3",userName:"Yonas Getnet",assignDate:"2024-05-20",dueDate:"2024-05-28",returnDate:"2024-05-27",status:"Returned",note:"Rack installation"},
+  ],
+  activityLog: [
+    {id:"l1",action:"Tool Assigned",detail:"Cisco Switch assigned to Abrham Tadesse",time:"2024-06-01 09:00"},
+    {id:"l2",action:"Tool Assigned",detail:"Crimping Tool assigned to Selam Belete",time:"2024-06-05 10:30"},
+    {id:"l3",action:"Tool Returned",detail:"Rack Screwdriver Set returned by Yonas Getnet",time:"2024-05-27 14:00"},
+  ],
+  currentUser: null,
+};
+
+function saveDB(){try{localStorage.setItem("uogTMS",JSON.stringify({users:DB.users,tools:DB.tools,assignments:DB.assignments,activityLog:DB.activityLog}))}catch(e){}}
+function loadDB(){try{const d=localStorage.getItem("uogTMS");if(d){const p=JSON.parse(d);DB.users=p.users||DB.users;DB.tools=p.tools||DB.tools;DB.assignments=p.assignments||DB.assignments;DB.activityLog=p.activityLog||DB.activityLog}}catch(e){}}
+loadDB();
+
+const $=id=>document.getElementById(id);
+const uid=()=>"id_"+Date.now()+"_"+Math.random().toString(36).slice(2,6);
+const today=()=>new Date().toISOString().split("T")[0];
+const fmtDate=d=>d?new Date(d).toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}):"-";
+const isOverdue=a=>a.status==="Active"&&a.dueDate&&a.dueDate<today();
+
+function logActivity(action,detail){
+  DB.activityLog.unshift({id:uid(),action,detail,time:new Date().toLocaleString()});
+  if(DB.activityLog.length>100)DB.activityLog=DB.activityLog.slice(0,100);
+  saveDB();
+}
+
+function refreshToolAvailability(){
+  DB.tools.forEach(t=>{
+    const active=DB.assignments.filter(a=>a.toolId===t.id&&a.status==="Active").length;
+    t.available=Math.max(0,t.qty-active);
+  });
+}
+refreshToolAvailability();
+
+// update overdue
+function checkOverdue(){DB.assignments.forEach(a=>{if(a.status==="Active"&&a.dueDate&&a.dueDate<today())a.status="Overdue";});}
+checkOverdue();
+
+let currentPage="dashboard";
+
+// ── RENDER APP ────────────────────────────────────────────────────────────────
+function renderApp(){
+  const u=DB.currentUser;
+  document.getElementById("root").innerHTML=`
+  <div class="layout">
+    <div class="sidebar">
+      <div class="sidebar-logo">
+        <div class="uni">University of Gondar</div>
+        <h1>Datacenter TMS</h1>
+        <p>Tool Management System</p>
+      </div>
+      <div class="sidebar-user"><b>${u.name}</b><span>${u.role}</span></div>
+      <div class="nav-group">
+        <div class="nav-group-title">Overview</div>
+        ${ni("dashboard","📊","Dashboard")}
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-title">Tools</div>
+        ${ni("tools","🔧","Tool Registry")}
+        ${ni("assign","📤","Assign Tool")}
+        ${ni("assignments","📋","Assignments")}
+        ${ni("maintenance","🛠️","Maintenance Log")}
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-title">Team</div>
+        ${ni("team","👥","Team Members")}
+        ${ni("activity","🕒","Activity Log")}
+      </div>
+      ${u.role==="Admin"?`<div class="nav-group"><div class="nav-group-title">Admin</div>${ni("adduser","➕","Add Member")}</div>`:""}
+      <div class="sidebar-bottom">
+        ${ni("profile","⚙️","My Profile")}
+        <div class="nav-item" onclick="doLogout()"><span class="ico">🚪</span>Sign Out</div>
+      </div>
+    </div>
+    <div class="main">
+      <div class="topbar">
+        <h2 id="pageTitle">Dashboard</h2>
+        <div class="topbar-right">
+          <span>🎓 University of Gondar</span>
+          <span>|</span>
+          <span>${new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}</span>
+          <span>|</span>
+          <span style="color:var(--navy);font-weight:600">@${u.username}</span>
+        </div>
+      </div>
+      <div class="content" id="pageContent"></div>
+    </div>
+  </div>
+  <div class="modal-overlay" id="modalOverlay"><div class="modal" id="modalBox"></div></div>`;
+  navigate("dashboard");
+}
+
+function ni(id,ico,label){return`<div class="nav-item${currentPage===id?" active":""}" onclick="navigate('${id}')"><span class="ico">${ico}</span>${label}</div>`;}
+
+const PAGE_TITLES={dashboard:"Dashboard",tools:"Tool Registry",assign:"Assign Tool",assignments:"All Assignments",maintenance:"Maintenance Log",team:"Team Members",activity:"Activity Log",adduser:"Add Team Member",profile:"My Profile"};
+
+function navigate(page){
+  currentPage=page;
+  document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("active",n.getAttribute("onclick")===`navigate('${page}')`));
+  $("pageTitle").textContent=PAGE_TITLES[page]||page;
+  checkOverdue();refreshToolAvailability();
+  const pc=$("pageContent");
+  if(page==="dashboard")pc.innerHTML=pageDashboard();
+  else if(page==="tools")pc.innerHTML=pageTools();
+  else if(page==="assign")pc.innerHTML=pageAssign();
+  else if(page==="assignments")pc.innerHTML=pageAssignments();
+  else if(page==="maintenance")pc.innerHTML=pageMaintenance();
+  else if(page==="team")pc.innerHTML=pageTeam();
+  else if(page==="activity")pc.innerHTML=pageActivity();
+  else if(page==="adduser")pc.innerHTML=pageAddUser();
+  else if(page==="profile")pc.innerHTML=pageProfile();
+}
+
+function openModal(html){$("modalBox").innerHTML=html;$("modalOverlay").classList.add("open");}
+function closeModal(){$("modalOverlay").classList.remove("open");}
+window.addEventListener("click",e=>{if(e.target===$("modalOverlay"))closeModal();});
+
+// ── LOGIN ─────────────────────────────────────────────────────────────────────
+function renderLogin(err=""){
+  document.getElementById("root").innerHTML=`
+  <div class="login-page">
+    <div class="login-box">
+      <div class="login-logo">
+        <div class="ico">🏛️</div>
+        <div class="uni">University of Gondar</div>
+        <h1>Datacenter Tool Management</h1>
+        <p>ICT Directorate — Tool Control System</p>
+      </div>
+      ${err?`<div class="err">${err}</div>`:""}
+      <div class="frow"><label>Username</label><input id="lu" placeholder="Enter your username"/></div>
+      <div class="frow"><label>Password</label><input id="lp" type="password" placeholder="Enter your password"/></div>
+      <button class="btn btn-primary btn-full" onclick="doLogin()" style="padding:11px;margin-top:4px">Sign In</button>
+      <div style="margin-top:14px;background:#f4f6fb;border-radius:8px;padding:12px;font-size:12px;color:#666;text-align:center">
+        <b>Demo:</b> admin / admin2024 &nbsp;|&nbsp; abrham / pass123
+      </div>
+    </div>
+  </div>`;
+  $("lp").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin();});
+}
+
+function doLogin(){
+  const u=$("lu").value.trim(),p=$("lp").value.trim();
+  if(!u||!p){renderLogin("Please enter username and password.");return;}
+  if(u==="admin"&&p==="admin2024"){DB.currentUser={id:"admin",name:"System Administrator",role:"Admin",username:"admin",password:"admin2024"};renderApp();return;}
+  const found=DB.users.find(s=>s.username===u&&s.password===p&&s.active!==false);
+  if(found){DB.currentUser=found;renderApp();}
+  else renderLogin("Invalid username or password.");
+}
+function doLogout(){DB.currentUser=null;renderLogin();}
+
+// ── DASHBOARD ─────────────────────────────────────────────────────────────────
+function pageDashboard(){
+  const totalTools=DB.tools.reduce((a,t)=>a+t.qty,0);
+  const totalAvail=DB.tools.reduce((a,t)=>a+t.available,0);
+  const activeAssign=DB.assignments.filter(a=>a.status==="Active").length;
+  const overdueAssign=DB.assignments.filter(a=>a.status==="Overdue").length;
+  const returned=DB.assignments.filter(a=>a.status==="Returned").length;
+  const overduelist=DB.assignments.filter(a=>a.status==="Overdue");
+  const recentAssign=[...DB.assignments].filter(a=>a.status!=="Returned").slice(0,6);
+
+  // tool availability by category
+  const byCat={};
+  DB.tools.forEach(t=>{if(!byCat[t.category])byCat[t.category]={total:0,avail:0};byCat[t.category].total+=t.qty;byCat[t.category].avail+=t.available;});
+
+  return`
+  <div class="grid-4" style="margin-bottom:18px">
+    <div class="stat s-navy"><div class="ico">🔧</div><div class="num">${DB.tools.length}</div><div class="lbl">Tool Types</div></div>
+    <div class="stat s-green"><div class="ico">✅</div><div class="num">${totalAvail}</div><div class="lbl">Units Available</div></div>
+    <div class="stat s-blue"><div class="ico">📤</div><div class="num">${activeAssign}</div><div class="lbl">Active Assignments</div></div>
+    <div class="stat s-red"><div class="ico">⚠️</div><div class="num">${overdueAssign}</div><div class="lbl">Overdue Returns</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">📊 Tool Availability by Category</div>
+      ${Object.entries(byCat).map(([cat,d])=>`
+        <div style="margin-bottom:12px">
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+            <span>${cat}</span>
+            <span><b style="color:var(--green)">${d.avail}</b> / ${d.total} available</span>
+          </div>
+          <div class="prog"><div class="prog-bar" style="width:${d.total?Math.round((d.avail/d.total)*100):0}%;background:${d.avail===0?"var(--red)":d.avail<d.total?"var(--orange)":"var(--green)"}"></div></div>
+        </div>`).join("")}
+    </div>
+    <div class="card">
+      <div class="card-title">👥 Team Tool Load</div>
+      ${DB.users.map(u=>{
+        const myActive=DB.assignments.filter(a=>a.userId===u.id&&(a.status==="Active"||a.status==="Overdue")).length;
+        const myOverdue=DB.assignments.filter(a=>a.userId===u.id&&a.status==="Overdue").length;
+        return`<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #f1f5f9">
+          <div><div style="font-weight:600;font-size:13px">${u.name}</div><div style="font-size:11px;color:#888">${u.role}</div></div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <span class="badge b-blue">${myActive} tools</span>
+            ${myOverdue?`<span class="badge b-red">⚠️ ${myOverdue} overdue</span>`:""}
+          </div>
+        </div>`;}).join("")}
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">📤 Active & Overdue Assignments</div>
+      ${recentAssign.length?`<table><thead><tr><th>Tool</th><th>Assigned To</th><th>Due Date</th><th>Status</th></tr></thead><tbody>
+      ${recentAssign.map(a=>`<tr>
+        <td class="td-b">${a.toolName}</td>
+        <td>${a.userName}</td>
+        <td>${fmtDate(a.dueDate)}</td>
+        <td><span class="badge ${a.status==="Overdue"?"b-red":a.status==="Active"?"b-blue":"b-green"}"><span class="dot ${a.status==="Overdue"?"dot-red":a.status==="Active"?"dot-blue":"dot-green"}"></span>${a.status}</span></td>
+      </tr>`).join("")}</tbody></table>`:"<p style='color:#aaa;font-size:13px;text-align:center;padding:20px'>No active assignments.</p>"}
+    </div>
+    <div class="card">
+      <div class="card-title">🕒 Recent Activity</div>
+      ${DB.activityLog.slice(0,8).map(l=>`
+        <div class="tl-item"><div class="tl-dot"></div>
+          <div><div class="tl-text"><b>${l.action}:</b> ${l.detail}</div><div class="tl-time">${l.time}</div></div>
+        </div>`).join("")||"<p style='color:#aaa;font-size:13px;text-align:center;padding:20px'>No activity yet.</p>"}
+    </div>
+  </div>
+
+  ${overdueAssign?`<div class="card" style="border-left:4px solid var(--red)">
+    <div class="card-title" style="color:var(--red)">⚠️ Overdue Returns (${overdueAssign})</div>
+    <table><thead><tr><th>Tool</th><th>Assigned To</th><th>Due Date</th><th>Days Overdue</th><th>Action</th></tr></thead><tbody>
+    ${overduelist.map(a=>{
+      const days=Math.floor((new Date()-new Date(a.dueDate))/(1000*60*60*24));
+      return`<tr><td class="td-b">${a.toolName}</td><td>${a.userName}</td><td>${fmtDate(a.dueDate)}</td>
+      <td><span class="badge b-red">${days} day${days>1?"s":""}</span></td>
+      <td><button class="btn btn-green btn-sm" onclick="returnTool('${a.id}')">✅ Mark Returned</button></td></tr>`;
+    }).join("")}
+    </tbody></table>
+  </div>`:""}`;
+}
+
+// ── TOOL REGISTRY ─────────────────────────────────────────────────────────────
+function pageTools(){
+  return`
+  <div class="tabs">
+    <button class="tab active" id="ttab-add" onclick="showToolTab('add')">➕ Add New Tool</button>
+    <button class="tab" id="ttab-list" onclick="showToolTab('list')">📋 All Tools (${DB.tools.length})</button>
+  </div>
+  <div id="ttab-add-content">${toolAddForm()}</div>
+  <div id="ttab-list-content" style="display:none">${toolList()}</div>`;
+}
+function showToolTab(t){
+  ["add","list"].forEach(x=>{$(`ttab-${x}`).classList.toggle("active",x===t);$(`ttab-${x}-content`).style.display=x===t?"block":"none";});
+  if(t==="list")$("ttab-list-content").innerHTML=toolList();
+}
+function toolAddForm(){return`<div class="card">
+  <div class="card-title">➕ Add New Tool / Equipment</div>
+  <div id="toolMsg"></div>
+  <div class="fg3">
+    <div class="frow"><label>Tool / Equipment Name *</label><input id="tname" placeholder="e.g. Cisco Switch 2960"/></div>
+    <div class="frow"><label>Category *</label><input id="tcat" placeholder="e.g. Network Equipment"/></div>
+    <div class="frow"><label>Serial Number</label><input id="tserial" placeholder="e.g. SN-001234"/></div>
+  </div>
+  <div class="fg3">
+    <div class="frow"><label>Total Quantity *</label><input id="tqty" type="number" placeholder="1" min="1"/></div>
+    <div class="frow"><label>Condition</label><select id="tcond"><option>Excellent</option><option>Good</option><option>Fair</option><option>Poor</option></select></div>
+    <div class="frow"><label>Storage Location</label><input id="tloc" placeholder="e.g. Server Room A"/></div>
+  </div>
+  <div class="frow"><label>Description / Notes</label><textarea id="tdesc" placeholder="Brief description of this tool..."></textarea></div>
+  <button class="btn btn-primary" onclick="addTool()">Add Tool</button>
+</div>`;}
+function toolList(){
+  if(!DB.tools.length)return`<div class="card" style="text-align:center;padding:40px;color:#aaa">No tools added yet.</div>`;
+  return`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px">
+  ${DB.tools.map(t=>`
+    <div class="tool-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div class="tc-name">${t.name}</div>
+        <span class="badge ${t.available===0?"b-red":t.available<t.qty?"b-orange":"b-green"}">${t.available===0?"All In Use":t.available+"/"+t.qty+" Avail"}</span>
+      </div>
+      <div class="tc-info">📁 ${t.category}</div>
+      <div class="tc-info">🔢 ${t.serial||"No serial"} &nbsp;|&nbsp; 📍 ${t.location||"-"}</div>
+      <div class="tc-info">🔩 Condition: <b>${t.condition}</b></div>
+      ${t.desc?`<div class="tc-info" style="margin-top:4px;font-style:italic;color:#888">${t.desc}</div>`:""}
+      <div class="tc-actions">
+        <button class="btn btn-outline btn-sm" onclick="viewTool('${t.id}')">👁 View</button>
+        <button class="btn btn-gold btn-sm" onclick="openMaintModal('${t.id}')">🛠️ Log</button>
+        <button class="btn btn-sm" style="background:#f0f9ff;color:#0369a1;border:1px solid #bae6fd" onclick="navigate('assign')">📤 Assign</button>
+      </div>
+    </div>`).join("")}
+  </div>`;
+}
+function addTool(){
+  const name=$("tname").value.trim(),cat=$("tcat").value.trim(),qty=parseInt($("tqty").value);
+  if(!name||!cat||isNaN(qty)||qty<1){$("toolMsg").innerHTML=`<div class="err">Please fill required fields.</div>`;return;}
+  const tool={id:uid(),name,category:cat,serial:$("tserial").value,qty,available:qty,condition:$("tcond").value,location:$("tloc").value,desc:$("tdesc").value,maintenanceLog:[],addedDate:today()};
+  DB.tools.push(tool);saveDB();
+  logActivity("Tool Added",`${name} (${cat}) — Qty: ${qty}`);
+  $("toolMsg").innerHTML=`<div class="ok">✅ "${name}" added to registry.</div>`;
+  ["tname","tcat","tserial","tqty","tloc","tdesc"].forEach(id=>{const e=$(id);if(e)e.value="";});
+}
+function viewTool(id){
+  const t=DB.tools.find(x=>x.id===id);if(!t)return;
+  const assigns=DB.assignments.filter(a=>a.toolId===id);
+  openModal(`<div class="modal-title">🔧 ${t.name} <button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="fg2" style="font-size:13px;gap:10px;margin-bottom:14px">
+      <div><b>Category:</b> ${t.category}</div><div><b>Serial:</b> ${t.serial||"-"}</div>
+      <div><b>Total Qty:</b> ${t.qty}</div><div><b>Available:</b> <span style="color:${t.available>0?"var(--green)":"var(--red)"}"><b>${t.available}</b></span></div>
+      <div><b>Condition:</b> ${t.condition}</div><div><b>Location:</b> ${t.location||"-"}</div>
+      <div><b>Added:</b> ${fmtDate(t.addedDate)}</div>
+    </div>
+    ${t.desc?`<div style="font-size:13px;color:#555;margin-bottom:14px;padding:10px;background:#f8fafc;border-radius:8px">${t.desc}</div>`:""}
+    <div class="sec-div">Assignment History</div>
+    ${assigns.length?`<table><thead><tr><th>Assigned To</th><th>Assign Date</th><th>Due Date</th><th>Status</th></tr></thead><tbody>
+    ${assigns.map(a=>`<tr><td class="td-b">${a.userName}</td><td>${fmtDate(a.assignDate)}</td><td>${fmtDate(a.dueDate)}</td><td><span class="badge ${a.status==="Returned"?"b-green":a.status==="Overdue"?"b-red":"b-blue"}">${a.status}</span></td></tr>`).join("")}
+    </tbody></table>`:"<p style='color:#aaa;font-size:13px'>No assignments yet.</p>"}
+    <div class="sec-div" style="margin-top:14px">Maintenance Log</div>
+    ${t.maintenanceLog.length?t.maintenanceLog.map(m=>`<div class="tl-item"><div class="tl-dot"></div><div><div class="tl-text"><b>${m.type}:</b> ${m.note} — <span style="color:#888">by ${m.by}</span></div><div class="tl-time">${m.date}</div></div></div>`).join(""):"<p style='color:#aaa;font-size:13px'>No maintenance logs.</p>"}
+    <div style="margin-top:14px;display:flex;gap:8px"><button class="btn btn-primary" onclick="closeModal()">Close</button></div>`);
+}
+
+// ── ASSIGN TOOL ───────────────────────────────────────────────────────────────
+function pageAssign(){
+  const availTools=DB.tools.filter(t=>t.available>0);
+  return`<div class="card" style="max-width:620px">
+    <div class="card-title">📤 Assign Tool to Team Member</div>
+    <div id="assignMsg"></div>
+    <div class="frow"><label>Select Tool *</label>
+      <select id="aTool">
+        <option value="">-- Select available tool --</option>
+        ${availTools.map(t=>`<option value="${t.id}" data-name="${t.name}">${t.name} (${t.available}/${t.qty} available) — ${t.category}</option>`).join("")}
+        ${!availTools.length?"<option disabled>No tools currently available</option>":""}
+      </select>
+    </div>
+    <div class="frow"><label>Assign To (Team Member) *</label>
+      <select id="aUser">
+        <option value="">-- Select team member --</option>
+        ${DB.users.filter(u=>u.active!==false).map(u=>`<option value="${u.id}" data-name="${u.name}">${u.name} — ${u.role}</option>`).join("")}
+      </select>
+    </div>
+    <div class="fg2">
+      <div class="frow"><label>Assignment Date *</label><input id="aDate" type="date" value="${today()}"/></div>
+      <div class="frow"><label>Expected Return Date *</label><input id="aDue" type="date"/></div>
+    </div>
+    <div class="frow"><label>Purpose / Notes</label><textarea id="aNote" placeholder="What is this tool being used for?"></textarea></div>
+    <div class="frow"><label>Condition at Assignment</label><select id="aCond"><option>Excellent</option><option>Good</option><option>Fair</option><option>Poor</option></select></div>
+    <button class="btn btn-primary" onclick="doAssign()">📤 Assign Tool</button>
+  </div>
+  <div class="card">
+    <div class="card-title">🟢 Available Tools Overview</div>
+    <div class="tbl-wrap"><table><thead><tr><th>Tool</th><th>Category</th><th>Available</th><th>Total</th><th>Location</th><th>Condition</th></tr></thead><tbody>
+    ${DB.tools.map(t=>`<tr>
+      <td class="td-b">${t.name}</td><td>${t.category}</td>
+      <td><b style="color:${t.available>0?"var(--green)":"var(--red)"}">${t.available}</b></td>
+      <td>${t.qty}</td><td>${t.location||"-"}</td>
+      <td><span class="badge ${t.condition==="Excellent"?"b-green":t.condition==="Good"?"b-blue":t.condition==="Fair"?"b-orange":"b-red"}">${t.condition}</span></td>
+    </tr>`).join("")}
+    </tbody></table></div>
+  </div>`;
+}
+function doAssign(){
+  const ts=$("aTool"),us=$("aUser");
+  const toolId=ts.value,toolName=ts.options[ts.selectedIndex]?.dataset.name;
+  const userId=us.value,userName=us.options[us.selectedIndex]?.dataset.name;
+  const due=$("aDue").value,date=$("aDate").value;
+  if(!toolId||!userId||!due){$("assignMsg").innerHTML=`<div class="err">Please fill all required fields.</div>`;return;}
+  if(due<=date){$("assignMsg").innerHTML=`<div class="err">Return date must be after assignment date.</div>`;return;}
+  const t=DB.tools.find(x=>x.id===toolId);
+  if(!t||t.available<=0){$("assignMsg").innerHTML=`<div class="err">This tool is not available.</div>`;return;}
+  DB.assignments.push({id:uid(),toolId,toolName,userId,userName,assignDate:date,dueDate:due,returnDate:"",status:"Active",note:$("aNote").value,conditionOut:$("aCond").value});
+  t.available--;saveDB();
+  logActivity("Tool Assigned",`${toolName} assigned to ${userName} — due ${fmtDate(due)}`);
+  $("assignMsg").innerHTML=`<div class="ok">✅ "${toolName}" assigned to ${userName}. Due: ${fmtDate(due)}</div>`;
+  $("aNote").value="";$("aDue").value="";
+  setTimeout(()=>navigate("assign"),900);
+}
+
+// ── ASSIGNMENTS ───────────────────────────────────────────────────────────────
+function pageAssignments(){
+  const tabs2=[["all","All"],["active","Active"],["overdue","⚠️ Overdue"],["returned","Returned"]];
+  return`<div class="tabs" id="aTabRow">
+    ${tabs2.map(([v,l],i)=>`<button class="tab${i===0?" active":""}" id="atab-${v}" onclick="filterAssign('${v}')">${l} (${v==="all"?DB.assignments.length:DB.assignments.filter(a=>a.status===(v==="active"?"Active":v==="overdue"?"Overdue":"Returned")).length})</button>`).join("")}
+  </div>
+  <div class="card">
+    <div id="assignTable">${assignTable("all")}</div>
+  </div>`;
+}
+function filterAssign(f){
+  ["all","active","overdue","returned"].forEach(x=>$(`atab-${x}`)?.classList.toggle("active",x===f));
+  $("assignTable").innerHTML=assignTable(f);
+}
+function assignTable(f){
+  let list=DB.assignments;
+  if(f==="active")list=list.filter(a=>a.status==="Active");
+  else if(f==="overdue")list=list.filter(a=>a.status==="Overdue");
+  else if(f==="returned")list=list.filter(a=>a.status==="Returned");
+  list=[...list].reverse();
+  if(!list.length)return`<p style='color:#aaa;font-size:13px;text-align:center;padding:24px'>No assignments found.</p>`;
+  return`<div class="tbl-wrap"><table><thead><tr><th>Tool</th><th>Assigned To</th><th>Assigned</th><th>Due Date</th><th>Return Date</th><th>Status</th><th>Note</th><th>Actions</th></tr></thead><tbody>
+  ${list.map(a=>`<tr>
+    <td class="td-b">${a.toolName}</td>
+    <td>${a.userName}</td>
+    <td>${fmtDate(a.assignDate)}</td>
+    <td>${fmtDate(a.dueDate)}</td>
+    <td>${a.returnDate?fmtDate(a.returnDate):"<span style='color:#aaa'>Pending</span>"}</td>
+    <td><span class="badge ${a.status==="Returned"?"b-green":a.status==="Overdue"?"b-red":"b-blue"}">
+      <span class="dot ${a.status==="Returned"?"dot-green":a.status==="Overdue"?"dot-red":"dot-blue"}"></span>${a.status}
+    </span></td>
+    <td style="max-width:140px;font-size:12px;color:#666">${a.note||"-"}</td>
+    <td style="display:flex;gap:4px">
+      ${a.status!=="Returned"?`<button class="btn btn-green btn-sm" onclick="returnTool('${a.id}')">✅ Return</button>`:""}
+      <button class="btn btn-outline btn-sm" onclick="viewAssignment('${a.id}')">👁</button>
+    </td>
+  </tr>`).join("")}
+  </tbody></table></div>`;
+}
+function returnTool(id){
+  const a=DB.assignments.find(x=>x.id===id);if(!a)return;
+  const t=DB.tools.find(x=>x.id===a.toolId);
+  a.status="Returned";a.returnDate=today();
+  if(t)t.available=Math.min(t.qty,t.available+1);
+  saveDB();logActivity("Tool Returned",`${a.toolName} returned by ${a.userName}`);
+  navigate(currentPage);
+}
+function viewAssignment(id){
+  const a=DB.assignments.find(x=>x.id===id);if(!a)return;
+  const overdueDays=a.status==="Overdue"?Math.floor((new Date()-new Date(a.dueDate))/(1000*60*60*24)):0;
+  openModal(`<div class="modal-title">📋 Assignment Details <button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="fg2" style="font-size:13px;gap:10px">
+      <div><b>Tool:</b> ${a.toolName}</div><div><b>Assigned To:</b> ${a.userName}</div>
+      <div><b>Assign Date:</b> ${fmtDate(a.assignDate)}</div><div><b>Due Date:</b> ${fmtDate(a.dueDate)}</div>
+      <div><b>Return Date:</b> ${a.returnDate?fmtDate(a.returnDate):"Not yet returned"}</div>
+      <div><b>Status:</b> <span class="badge ${a.status==="Returned"?"b-green":a.status==="Overdue"?"b-red":"b-blue"}">${a.status}</span></div>
+      <div><b>Condition Out:</b> ${a.conditionOut||"-"}</div>
+      ${overdueDays?`<div style="color:var(--red)"><b>Days Overdue:</b> ${overdueDays}</div>`:""}
+    </div>
+    <div style="margin-top:12px;font-size:13px"><b>Notes:</b> ${a.note||"None"}</div>
+    <div style="margin-top:14px;display:flex;gap:8px">
+      ${a.status!=="Returned"?`<button class="btn btn-green" onclick="returnTool('${a.id}');closeModal()">✅ Mark as Returned</button>`:""}
+      <button class="btn btn-outline" onclick="closeModal()">Close</button>
+    </div>`);
+}
+
+// ── MAINTENANCE LOG ───────────────────────────────────────────────────────────
+function pageMaintenance(){
+  const allLogs=[];
+  DB.tools.forEach(t=>t.maintenanceLog.forEach(m=>allLogs.push({...m,toolName:t.name,toolId:t.id})));
+  allLogs.sort((a,b)=>new Date(b.date)-new Date(a.date));
+  return`<div class="grid-2">
+    <div class="card">
+      <div class="card-title">🛠️ Add Maintenance Entry</div>
+      <div id="maintMsg"></div>
+      <div class="frow"><label>Tool *</label>
+        <select id="mTool"><option value="">-- Select tool --</option>
+          ${DB.tools.map(t=>`<option value="${t.id}" data-name="${t.name}">${t.name}</option>`).join("")}
+        </select>
+      </div>
+      <div class="fg2">
+        <div class="frow"><label>Maintenance Type *</label>
+          <select id="mType"><option>Inspection</option><option>Repair</option><option>Cleaning</option><option>Replacement</option><option>Calibration</option><option>Upgrade</option></select>
+        </div>
+        <div class="frow"><label>Performed By</label><input id="mBy" placeholder="Technician name"/></div>
+      </div>
+      <div class="fg2">
+        <div class="frow"><label>Date</label><input id="mDate" type="date" value="${today()}"/></div>
+        <div class="frow"><label>New Condition After</label><select id="mCond"><option>Excellent</option><option>Good</option><option>Fair</option><option>Poor</option></select></div>
+      </div>
+      <div class="frow"><label>Notes / Details *</label><textarea id="mNote" placeholder="Describe maintenance performed..."></textarea></div>
+      <button class="btn btn-primary" onclick="addMaintenance()">Save Maintenance Log</button>
+    </div>
+    <div class="card">
+      <div class="card-title">📋 Maintenance History (${allLogs.length} entries)</div>
+      ${allLogs.length?`<div class="tbl-wrap"><table><thead><tr><th>Tool</th><th>Type</th><th>By</th><th>Date</th><th>Notes</th></tr></thead><tbody>
+      ${allLogs.map(m=>`<tr><td class="td-b">${m.toolName}</td>
+        <td><span class="badge b-navy">${m.type}</span></td>
+        <td>${m.by||"-"}</td><td>${fmtDate(m.date)}</td>
+        <td style="max-width:200px;font-size:12px">${m.note}</td></tr>`).join("")}
+      </tbody></table></div>`:"<p style='color:#aaa;font-size:13px;text-align:center;padding:20px'>No maintenance logs yet.</p>"}
+    </div>
+  </div>`;
+}
+function openMaintModal(tid){
+  navigate("maintenance");
+  setTimeout(()=>{const s=$("mTool");if(s){s.value=tid;}},100);
+}
+function addMaintenance(){
+  const ts=$("mTool");const tid=ts.value;
+  const note=$("mNote").value.trim();
+  if(!tid||!note){$("maintMsg").innerHTML=`<div class="err">Select tool and enter notes.</div>`;return;}
+  const t=DB.tools.find(x=>x.id===tid);if(!t)return;
+  const entry={id:uid(),type:$("mType").value,by:$("mBy").value||DB.currentUser.name,date:$("mDate").value,note,conditionAfter:$("mCond").value};
+  t.maintenanceLog.push(entry);
+  t.condition=$("mCond").value;
+  saveDB();logActivity("Maintenance Logged",`${$("mType").value} on ${t.name}`);
+  $("maintMsg").innerHTML=`<div class="ok">✅ Maintenance entry saved for "${t.name}".</div>`;
+  $("mBy").value="";$("mNote").value="";
+  setTimeout(()=>navigate("maintenance"),700);
+}
+
+// ── TEAM MEMBERS ──────────────────────────────────────────────────────────────
+function pageTeam(){
+  return`<div class="card">
+    <div class="card-title">👥 Team Members (${DB.users.length})</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px">
+    ${DB.users.map(u=>{
+      const myTools=DB.assignments.filter(a=>a.userId===u.id&&(a.status==="Active"||a.status==="Overdue"));
+      const overdue=myTools.filter(a=>a.status==="Overdue").length;
+      return`<div class="tool-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+          <div>
+            <div class="tc-name">${u.name}</div>
+            <div class="tc-info">💼 ${u.role}</div>
+          </div>
+          <span class="badge ${u.active!==false?"b-green":"b-red"}">${u.active!==false?"Active":"Inactive"}</span>
+        </div>
+        <div class="tc-info">📞 ${u.phone||"-"}</div>
+        <div class="tc-info">✉️ ${u.email||"-"}</div>
+        <div class="tc-info">🔑 @${u.username}</div>
+        <div style="margin-top:10px;display:flex;gap:6px">
+          <span class="badge b-blue">🔧 ${myTools.length} tools assigned</span>
+          ${overdue?`<span class="badge b-red">⚠️ ${overdue} overdue</span>`:""}
+        </div>
+        <div class="tc-actions">
+          <button class="btn btn-outline btn-sm" onclick="viewMember('${u.id}')">👁 Details</button>
+          ${DB.currentUser.role==="Admin"?`<button class="btn btn-gold btn-sm" onclick="editMember('${u.id}')">✏️ Edit</button>`:""}
+        </div>
+      </div>`;}).join("")}
+    </div>
+  </div>`;
+}
+function viewMember(id){
+  const u=DB.users.find(x=>x.id===id);if(!u)return;
+  const assigns=DB.assignments.filter(a=>a.userId===id);
+  const active=assigns.filter(a=>a.status==="Active"||a.status==="Overdue");
+  const hist=assigns.filter(a=>a.status==="Returned");
+  openModal(`<div class="modal-title">👤 ${u.name} <button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="fg2" style="font-size:13px;gap:10px;margin-bottom:14px">
+      <div><b>Role:</b> ${u.role}</div><div><b>Username:</b> @${u.username}</div>
+      <div><b>Phone:</b> ${u.phone||"-"}</div><div><b>Email:</b> ${u.email||"-"}</div>
+      <div><b>Status:</b> <span class="badge ${u.active!==false?"b-green":"b-red"}">${u.active!==false?"Active":"Inactive"}</span></div>
+    </div>
+    <div class="sec-div">Currently Assigned Tools (${active.length})</div>
+    ${active.length?`<table><thead><tr><th>Tool</th><th>Assigned</th><th>Due</th><th>Status</th></tr></thead><tbody>
+    ${active.map(a=>`<tr><td class="td-b">${a.toolName}</td><td>${fmtDate(a.assignDate)}</td><td>${fmtDate(a.dueDate)}</td>
+    <td><span class="badge ${a.status==="Overdue"?"b-red":"b-blue"}">${a.status}</span></td></tr>`).join("")}
+    </tbody></table>`:"<p style='color:#aaa;font-size:13px'>No active assignments.</p>"}
+    <div class="sec-div" style="margin-top:14px">Return History (${hist.length})</div>
+    ${hist.length?`<table><thead><tr><th>Tool</th><th>Assigned</th><th>Returned</th></tr></thead><tbody>
+    ${hist.map(a=>`<tr><td class="td-b">${a.toolName}</td><td>${fmtDate(a.assignDate)}</td><td>${fmtDate(a.returnDate)}</td></tr>`).join("")}
+    </tbody></table>`:"<p style='color:#aaa;font-size:13px'>No return history.</p>"}
+    <div style="margin-top:14px"><button class="btn btn-outline" onclick="closeModal()">Close</button></div>`);
+}
+function editMember(id){
+  const u=DB.users.find(x=>x.id===id);if(!u)return;
+  openModal(`<div class="modal-title">✏️ Edit Member — ${u.name} <button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div id="editMsg"></div>
+    <div class="fg2">
+      <div class="frow"><label>Full Name</label><input id="eName" value="${u.name}"/></div>
+      <div class="frow"><label>Role</label><input id="eRole" value="${u.role}"/></div>
+    </div>
+    <div class="fg2">
+      <div class="frow"><label>Phone</label><input id="ePhone" value="${u.phone||""}"/></div>
+      <div class="frow"><label>Email</label><input id="eEmail" value="${u.email||""}"/></div>
+    </div>
+    <div class="fg2">
+      <div class="frow"><label>Username</label><input id="eUser" value="${u.username}"/></div>
+      <div class="frow"><label>New Password (leave blank to keep)</label><input id="ePwd" type="password" placeholder="New password"/></div>
+    </div>
+    <div class="frow"><label>Status</label><select id="eActive"><option value="true" ${u.active!==false?"selected":""}>Active</option><option value="false" ${u.active===false?"selected":""}>Inactive</option></select></div>
+    <div style="display:flex;gap:8px;margin-top:4px">
+      <button class="btn btn-primary" onclick="saveEditMember('${id}')">Save Changes</button>
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+    </div>`);
+}
+function saveEditMember(id){
+  const u=DB.users.find(x=>x.id===id);if(!u)return;
+  const uname=$("eUser").value.trim();
+  if(DB.users.find(s=>s.username===uname&&s.id!==id)){$("editMsg").innerHTML=`<div class="err">Username taken.</div>`;return;}
+  u.name=$("eName").value.trim()||u.name;u.role=$("eRole").value.trim()||u.role;
+  u.phone=$("ePhone").value;u.email=$("eEmail").value;u.username=uname||u.username;
+  u.active=$("eActive").value==="true";
+  if($("ePwd").value.length>=6)u.password=$("ePwd").value;
+  saveDB();logActivity("Member Updated",`${u.name}'s profile updated`);
+  closeModal();navigate("team");
+}
+
+// ── ADD USER ──────────────────────────────────────────────────────────────────
+function pageAddUser(){
+  return`<div class="card" style="max-width:580px">
+    <div class="card-title">➕ Add Team Member</div>
+    <div id="addUserMsg"></div>
+    <div class="fg2">
+      <div class="frow"><label>Full Name *</label><input id="uName" placeholder="Full name"/></div>
+      <div class="frow"><label>Role / Position *</label><input id="uRole" placeholder="e.g. Network Engineer"/></div>
+    </div>
+    <div class="fg2">
+      <div class="frow"><label>Phone</label><input id="uPhone" placeholder="Phone number"/></div>
+      <div class="frow"><label>Email</label><input id="uEmail" type="email" placeholder="work email"/></div>
+    </div>
+    <div class="fg2">
+      <div class="frow"><label>Username *</label><input id="uUser" placeholder="Login username"/></div>
+      <div class="frow"><label>Password *</label><input id="uPwd" type="password" placeholder="Set password (min 6)"/></div>
+    </div>
+    <button class="btn btn-primary" onclick="addUser()">Add Team Member</button>
+  </div>`;
+}
+function addUser(){
+  const name=$("uName").value.trim(),role=$("uRole").value.trim(),username=$("uUser").value.trim(),password=$("uPwd").value.trim();
+  if(!name||!role||!username||!password){$("addUserMsg").innerHTML=`<div class="err">Fill all required fields.</div>`;return;}
+  if(password.length<6){$("addUserMsg").innerHTML=`<div class="err">Password must be at least 6 characters.</div>`;return;}
+  if(DB.users.find(u=>u.username===username)){$("addUserMsg").innerHTML=`<div class="err">Username already taken.</div>`;return;}
+  DB.users.push({id:uid(),name,role,phone:$("uPhone").value,email:$("uEmail").value,username,password,active:true});
+  saveDB();logActivity("Member Added",`${name} (${role}) added to team`);
+  $("addUserMsg").innerHTML=`<div class="ok">✅ "${name}" added. They can log in with @${username}.</div>`;
+  ["uName","uRole","uPhone","uEmail","uUser","uPwd"].forEach(id=>{const e=$(id);if(e)e.value="";});
+}
+
+// ── ACTIVITY LOG ──────────────────────────────────────────────────────────────
+function pageActivity(){
+  return`<div class="card">
+    <div class="card-title">🕒 Full Activity Log (${DB.activityLog.length} entries)</div>
+    ${DB.activityLog.length?`<div class="tbl-wrap"><table><thead><tr><th>#</th><th>Action</th><th>Details</th><th>Time</th></tr></thead><tbody>
+    ${DB.activityLog.map((l,i)=>`<tr>
+      <td style="color:#aaa;font-size:12px">${DB.activityLog.length-i}</td>
+      <td><span class="badge b-navy">${l.action}</span></td>
+      <td style="font-size:13px">${l.detail}</td>
+      <td style="font-size:12px;color:#888;white-space:nowrap">${l.time}</td>
+    </tr>`).join("")}
+    </tbody></table></div>`:"<p style='color:#aaa;font-size:13px;text-align:center;padding:24px'>No activity recorded yet.</p>"}
+  </div>`;
+}
+
+// ── PROFILE ───────────────────────────────────────────────────────────────────
+function pageProfile(){
+  const u=DB.currentUser;
+  const myTools=DB.assignments.filter(a=>a.userId===u.id&&(a.status==="Active"||a.status==="Overdue"));
+  return`<div class="grid-2">
+    <div class="card" style="text-align:center;padding:28px">
+      <div style="font-size:60px">👤</div>
+      <h2 style="color:var(--navy);margin:10px 0 4px">${u.name}</h2>
+      <span class="badge b-navy" style="font-size:12px;padding:4px 14px">${u.role}</span>
+      <p style="color:#aaa;font-size:12px;margin-top:8px">@${u.username}</p>
+      <div style="margin-top:14px;display:flex;justify-content:center;gap:10px">
+        <span class="badge b-blue">🔧 ${myTools.length} tools held</span>
+        ${myTools.filter(a=>a.status==="Overdue").length?`<span class="badge b-red">⚠️ ${myTools.filter(a=>a.status==="Overdue").length} overdue</span>`:""}
+      </div>
+    </div>
+    ${u.role!=="Admin"?`<div class="card"><div class="card-title">🔑 Change Password</div>
+      <div id="pwMsg"></div>
+      <div class="frow"><label>Current Password</label><input id="pwCur" type="password" placeholder="Current password"/></div>
+      <div class="frow"><label>New Password</label><input id="pwNew" type="password" placeholder="New password (min 6)"/></div>
+      <div class="frow"><label>Confirm Password</label><input id="pwCf" type="password" placeholder="Confirm password"/></div>
+      <button class="btn btn-primary" onclick="changePassword()">Update Password</button>
+    </div>`:`<div class="card"><div class="card-title">🔒 Admin Account</div><p style="color:#888;font-size:13px">Admin credentials are managed by the system.</p></div>`}
+  </div>
+  ${myTools.length?`<div class="card"><div class="card-title">🔧 My Currently Assigned Tools</div>
+    <table><thead><tr><th>Tool</th><th>Assigned</th><th>Due</th><th>Status</th><th>Action</th></tr></thead><tbody>
+    ${myTools.map(a=>`<tr><td class="td-b">${a.toolName}</td><td>${fmtDate(a.assignDate)}</td><td>${fmtDate(a.dueDate)}</td>
+    <td><span class="badge ${a.status==="Overdue"?"b-red":"b-blue"}">${a.status}</span></td>
+    <td><button class="btn btn-green btn-sm" onclick="returnTool('${a.id}')">✅ Return</button></td></tr>`).join("")}
+    </tbody></table></div>`:""}`;
+}
+function changePassword(){
+  const cur=$("pwCur").value,nw=$("pwNew").value,cf=$("pwCf").value;
+  if(cur!==DB.currentUser.password){$("pwMsg").innerHTML=`<div class="err">Current password incorrect.</div>`;return;}
+  if(nw.length<6){$("pwMsg").innerHTML=`<div class="err">Minimum 6 characters.</div>`;return;}
+  if(nw!==cf){$("pwMsg").innerHTML=`<div class="err">Passwords do not match.</div>`;return;}
+  DB.users=DB.users.map(s=>s.id===DB.currentUser.id?{...s,password:nw}:s);
+  DB.currentUser={...DB.currentUser,password:nw};
+  saveDB();$("pwMsg").innerHTML=`<div class="ok">✅ Password updated.</div>`;
+  $("pwCur").value="";$("pwNew").value="";$("pwCf").value="";
+}
+
+renderLogin();
+</script>
+</body>
+</html>
